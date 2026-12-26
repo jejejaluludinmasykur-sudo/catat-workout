@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#121212" />
+    <title>Catat Workout</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+    <main class="container">
+        <!-- Layar 1: Hari ini -->
+        <section id="screen-hari-ini" class="screen active">
+            <header class="page-header">
+                <h1>Hari ini</h1>
+            </header>
+
+            <!-- Tanggal & Buka Jadwal Hari Lain -->
+            <div class="card">
+                <div class="control-grid">
+                    <div>
+                        <label class="label" for="today-date-input">Tanggal</label>
+                        <input id="today-date-input" type="date" class="input" />
+                    </div>
+                    <div>
+                        <label class="label" for="today-schedule-day-select">Jadwal hari</label>
+                        <select id="today-schedule-day-select" class="input">
+                            <option value="1">Senin</option>
+                            <option value="2">Selasa</option>
+                            <option value="3">Rabu</option>
+                            <option value="4">Kamis</option>
+                            <option value="5">Jumat</option>
+                            <option value="6">Sabtu</option>
+                            <option value="0">Minggu</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ringkasan Jadwal & Progres -->
+            <div class="card summary-card">
+                <div>
+                    <p class="label">Jadwal</p>
+                    <h2 id="today-schedule-title" class="summary-title">Libur</h2>
+                </div>
+                <span id="today-progress-badge" class="badge badge-lg">0 / 0</span>
+            </div>
+
+            <p id="today-status-msg" class="feedback-msg mb-12" aria-live="polite"></p>
+
+            <!-- Daftar Kartu Gerakan -->
+            <div id="today-gerakan-list" class="accordion-list"></div>
+        </section>
+
+        <!-- Layar 2: Riwayat -->
+        <section id="screen-riwayat" class="screen">
+            <header class="page-header">
+                <h1>Riwayat</h1>
+            </header>
+
+            <p id="riwayat-status-msg" class="feedback-msg mb-12" aria-live="polite"></p>
+            <div id="riwayat-list" class="history-groups"></div>
+        </section>
+
+        <!-- Layar 3: Jadwal -->
+        <section id="screen-jadwal" class="screen">
+            <header class="page-header">
+                <h1>Jadwal</h1>
+            </header>
+
+            <!-- Pilih hari (Senin - Minggu) -->
+            <div id="jadwal-day-picker" class="day-picker" role="tablist" aria-label="Pilih hari"></div>
+
+            <!-- Judul hari -->
+            <div class="card">
+                <label class="label" for="jadwal-judul-input">Judul jadwal (<span
+                        id="jadwal-day-name">Senin</span>)</label>
+                <input id="jadwal-judul-input" type="text" class="input" placeholder="Kosongkan untuk hari Libur"
+                    autocomplete="off" />
+                <button id="jadwal-save-judul-btn" type="button" class="btn btn-primary mt-12">
+                    Simpan Judul
+                </button>
+                <p id="jadwal-status-msg" class="feedback-msg" aria-live="polite"></p>
+            </div>
+
+            <!-- Daftar gerakan hari ini -->
+            <div class="card">
+                <div class="section-row">
+                    <h2 class="section-title">Gerakan di Hari Ini</h2>
+                    <span id="jadwal-gerakan-count" class="badge">0</span>
+                </div>
+                <div id="jadwal-gerakan-list" class="item-list"></div>
+            </div>
+
+            <!-- Pilih gerakan yang sudah ada -->
+            <div class="card" id="jadwal-existing-card">
+                <h2 class="section-title mb-12">Pilih Gerakan yang Sudah Ada</h2>
+                <select id="jadwal-existing-select" class="input">
+                    <option value="">-- Pilih gerakan --</option>
+                </select>
+                <button id="jadwal-add-existing-btn" type="button" class="btn btn-secondary mt-12">
+                    Tambahkan ke Hari Ini
+                </button>
+            </div>
+
+            <!-- Tambah gerakan baru -->
+            <div class="card">
+                <h2 class="section-title mb-12">Tambah Gerakan Baru</h2>
+                <label class="label" for="new-gerakan-nama">Nama gerakan</label>
+                <input id="new-gerakan-nama" type="text" class="input" placeholder="Contoh: Push-up"
+                    autocomplete="off" />
+
+                <label class="label mt-12" for="new-gerakan-tipe">Tipe</label>
+                <select id="new-gerakan-tipe" class="input">
+                    <option value="rep">Rep</option>
+                    <option value="detik">Detik</option>
+                </select>
+
+                <button id="new-gerakan-add-btn" type="button" class="btn btn-primary mt-12">
+                    Tambah Gerakan
+                </button>
+            </div>
+        </section>
+
+        <!-- Layar 4: Data -->
+        <section id="screen-data" class="screen">
+            <header class="page-header">
+                <h1>Data</h1>
+            </header>
+
+            <!-- Status Backup Terakhir & Peringatan > 7 hari -->
+            <div class="card">
+                <p class="label">Backup terakhir</p>
+                <p id="data-last-backup" class="value-sm">Belum pernah</p>
+                <div id="data-backup-warning" class="warning-box hidden">
+                    Sudah lebih dari 7 hari sejak backup terakhir. Sebaiknya backup datamu ke file JSON.
+                </div>
+            </div>
+
+            <!-- Backup & Load JSON -->
+            <div class="card">
+                <h2 class="section-title mb-12">Backup &amp; Restore</h2>
+                <button id="data-backup-btn" type="button" class="btn btn-primary">
+                    Backup ke File JSON
+                </button>
+
+                <label class="btn btn-secondary file-btn mt-12" for="data-load-input">
+                    Load dari File JSON
+                </label>
+                <input id="data-load-input" type="file" accept=".json,application/json" class="hidden" />
+
+                <p id="data-status-msg" class="feedback-msg" aria-live="polite"></p>
+            </div>
+
+            <!-- Salin Laporan Teks untuk AI -->
+            <div class="card">
+                <h2 class="section-title mb-12">Laporan untuk AI</h2>
+                <p class="muted small mb-12">
+                    Berisi jadwal saat ini dan catatan 4 minggu terakhir per gerakan beserta catatan opsional.
+                </p>
+                <button id="data-copy-report-btn" type="button" class="btn btn-secondary">
+                    Salin Laporan Teks
+                </button>
+                <textarea id="data-report-preview" class="input report-preview hidden mt-12" rows="8"
+                    readonly></textarea>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Edit Gerakan (Jadwal) -->
+    <div id="edit-gerakan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="edit-gerakan-title">
+        <div class="modal-card">
+            <h2 id="edit-gerakan-title" class="section-title mb-12">Ubah Gerakan</h2>
+            <label class="label" for="edit-gerakan-nama">Nama gerakan</label>
+            <input id="edit-gerakan-nama" type="text" class="input" autocomplete="off" />
+
+            <label class="label mt-12" for="edit-gerakan-tipe">Tipe</label>
+            <select id="edit-gerakan-tipe" class="input">
+                <option value="rep">Rep</option>
+                <option value="detik">Detik</option>
+            </select>
+            <p id="edit-gerakan-lock-note" class="muted small mt-8 hidden">
+                Tipe dikunci karena gerakan ini sudah memiliki riwayat.
+            </p>
+
+            <div class="btn-row mt-16">
+                <button id="edit-gerakan-cancel" type="button" class="btn btn-secondary">Batal</button>
+                <button id="edit-gerakan-save" type="button" class="btn btn-primary">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Riwayat -->
+    <div id="edit-riwayat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="edit-riwayat-title">
+        <div class="modal-card">
+            <h2 id="edit-riwayat-title" class="section-title mb-12">Edit Catatan</h2>
+            <p id="edit-riwayat-nama" class="value-sm mb-12"></p>
+
+            <label class="label" for="edit-riwayat-tanggal">Tanggal</label>
+            <input id="edit-riwayat-tanggal" type="date" class="input" />
+
+            <label id="edit-riwayat-nilai-label" class="label mt-12" for="edit-riwayat-nilai">Rep</label>
+            <input id="edit-riwayat-nilai" type="number" inputmode="numeric" min="1" class="input" />
+
+            <label class="label mt-12" for="edit-riwayat-set">Set</label>
+            <input id="edit-riwayat-set" type="number" inputmode="numeric" min="1" class="input" />
+
+            <label class="label mt-12" for="edit-riwayat-catatan">Catatan (opsional)</label>
+            <input id="edit-riwayat-catatan" type="text" class="input" autocomplete="off" />
+
+            <div class="btn-row mt-16">
+                <button id="edit-riwayat-cancel" type="button" class="btn btn-secondary">Batal</button>
+                <button id="edit-riwayat-save" type="button" class="btn btn-primary">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail & Rekor Gerakan -->
+    <div id="gerakan-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="gerakan-detail-title">
+        <div class="modal-card modal-card-tall">
+            <h2 id="gerakan-detail-title" class="section-title mb-12">Detail Gerakan</h2>
+
+            <div class="rekor-grid">
+                <div class="rekor-box">
+                    <p class="rekor-label">Rekor 1 Set</p>
+                    <p id="rekor-single-val" class="rekor-val">-</p>
+                    <p id="rekor-single-date" class="muted small"></p>
+                </div>
+                <div class="rekor-box">
+                    <p class="rekor-label">Total Harian Tertinggi</p>
+                    <p id="rekor-daily-val" class="rekor-val">-</p>
+                    <p id="rekor-daily-date" class="muted small"></p>
+                </div>
+            </div>
+
+            <p class="label mt-16">Semua Catatan (terbaru)</p>
+            <div id="gerakan-detail-list" class="detail-scroll item-list"></div>
+
+            <button id="gerakan-detail-close" type="button" class="btn btn-secondary mt-16">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigasi Bawah -->
+    <nav class="bottom-nav" aria-label="Menu utama">
+        <button type="button" class="nav-btn active" data-target="screen-hari-ini">
+            <span class="nav-label">Hari ini</span>
+        </button>
+        <button type="button" class="nav-btn" data-target="screen-riwayat">
+            <span class="nav-label">Riwayat</span>
+        </button>
+        <button type="button" class="nav-btn" data-target="screen-jadwal">
+            <span class="nav-label">Jadwal</span>
+        </button>
+        <button type="button" class="nav-btn" data-target="screen-data">
+            <span class="nav-label">Data</span>
+        </button>
+    </nav>
+
+    <script src="./db.js"></script>
+    <script src="./app.js"></script>
+</body>
+
+</html>
